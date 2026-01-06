@@ -1,0 +1,121 @@
+<%- include('../partials/header') %>
+
+    <div class="container">
+        <div class="profile-header">
+            <h1>
+                <%= profileUser.username %>'s Profile
+            </h1>
+            <p class="user-email">
+                <%= profileUser.email %>
+            </p>
+            <p class="user-joined">Member since: <%= new Date(profileUser.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric' , month: 'long' , day: 'numeric' }) %>
+            </p>
+        </div>
+
+        <div class="profile-tabs">
+            <button class="tab-btn active" onclick="showTab('auctions')">Auctions (<%= auctions.length %>)</button>
+            <button class="tab-btn" onclick="showTab('bids')">Bids (<%= userBids.length %>)</button>
+        </div>
+
+        <div id="auctions" class="tab-content active">
+            <% if (auctions.length===0) { %>
+                <div class="empty-state">
+                    <p>
+                        <%= profileUser.username %> hasn't created any auctions yet.
+                    </p>
+                </div>
+                <% } else { %>
+                    <div class="auctions-grid">
+                        <table>
+                            <thead>
+                                <th>Title</th>
+                                <th>Current Price</th>
+                                <th>Time Remaining</th>
+                                <th>Bids</th>
+                                <th></th>
+                            </thead>
+
+                            <% auctions.forEach(auction=> { %>
+                                <tr class="auction <%= auction.status %>">
+                                    <td>
+                                        <%= auction.title %>
+                                    </td>
+                                    <td>$<%= auction.currentPrice %>
+                                    </td>
+                                    <td><%= auction.timeRemaining %>
+                                    </td>
+                                    <td><%= auction.bidCount %>
+                                    </td>
+                                    <td><a href="/auctions/<%= auction._id %>" class="btn btn-primary">View Auction</a></td>
+                                </tr>
+                                <% }) %>
+                        </table>
+                    </div>
+                    <% } %>
+        </div>
+
+        <div id="bids" class="tab-content">
+            <% if (userBids.length===0) { %>
+                <div class="empty-state">
+                    <p>
+                        <%= profileUser.username %> hasn't placed any bids yet.
+                    </p>
+                </div>
+                <% } else { %>
+                    <div class="bids-list">
+                        <table>
+                            <thead>
+                                <th>Title</th>
+                                <th>Current Price</th>
+                                <th>Time Remaining</th>
+                                <th>Bids</th>
+                                <th></th>
+                            </thead>
+
+                            <% userBids.forEach(userBid=> { %>
+                                <tr>
+
+                                    <td>
+                                        <%= userBid.auction.title %>
+                                    </td>
+                                    <td>Current Price: $<%= userBid.auction.currentPrice %>
+                                    </td>
+                                    <td>Time Remaining: <%= userBid.auction.timeRemaining %>
+                                    </td>
+                                    <td>Bids: <%= userBid.auction.bidCount %>
+                                    </td>
+                                    <td><a href="/auctions/<%= userBid.auction._id %>" class="btn btn-primary">View
+                                            Auction</a></td>
+                                </tr>
+
+
+                                <% }) %>
+                        </table>
+
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+
+    <%- include('../partials/footer') %>

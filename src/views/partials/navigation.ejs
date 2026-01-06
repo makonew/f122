@@ -1,0 +1,47 @@
+<header>
+    <nav>
+
+        <a href="/">
+            Portal z Ogłoszeniami
+        </a>
+
+        <div>
+            <div>
+                <ul>
+                    <li>
+                        <a href="/">Home</a>
+                    </li>
+                    <li>
+                        <a href="/auctions">Auctions</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <ul>
+                    <% if (typeof user !=='undefined' && user) { %>
+                        <li>
+                            <a href="/dashboard">Dashboard</a>
+                        </li>
+                        <li>
+                            <a href="/auctions/my-auctions">My Auctions</a>
+                        </li>
+                        <li>
+                            <a href="/auctions/my-bids">My Bids</a>
+                        </li>
+                        <li>
+                            <a href="/auth/logout">Logout</a>
+                        </li>
+                        <% } else { %>
+                            <li>
+                                <a href="/auth/login">Login</a>
+                            </li>
+                            <li>
+                                <a href="/auth/register">Register</a>
+                            </li>
+                            <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

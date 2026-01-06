@@ -1,0 +1,77 @@
+Docker Setup Instructions for Auction Platform
+==============================================
+
+PREREQUISITES:
+
+1. Docker Desktop for Windows/Mac or Docker Engine for Linux
+2. Docker Compose (included with Docker Desktop)
+
+BUILDING AND RUNNING THE APPLICATION:
+
+1. Navigate to the project directory:
+   cd /path/to/projekt
+
+2. Build and start the containers:
+   docker-compose up --build
+
+   This will:
+   Build the Node.js application image
+   Download the MongoDB image
+   Start both containers
+   Set up MongoDB data persistence
+
+3. Alternatively, to run in detached mode (background):
+   docker-compose up --build -d
+
+ACCESSING THE APPLICATION:
+
+Web UI: http://localhost:3000
+MongoDB: localhost:27017 (external access)
+
+VIEWING LOGS:
+
+All containers:
+  docker-compose logs
+
+Specific container (app):
+  docker-compose logs app
+
+Specific container (mongodb):
+  docker-compose logs F122_mongodb
+
+STOPPING THE CONTAINERS:
+1. If running in foreground (attached):
+   Press Ctrl+C
+
+2. If running in detached mode:
+   docker-compose down
+
+3. To stop and remove volumes (WARNING: This deletes all data):
+   docker-compose down -v
+
+CUSTOMIZATION:
+
+Environment variables that can be configured in docker-compose.yml:
+
+PORT: Application port (default: 3000)
+MONGODB_URI: MongoDB connection string
+JWT_SECRET: Secret key for JWT tokens
+JWT_EXPIRES_IN: Token expiration time (default: 24h)
+
+TROUBLESHOOTING:
+
+1. If MongoDB connection fails:
+   Ensure MongoDB container is healthy: docker-compose ps
+   Check MongoDB logs: docker-compose logs mongodb
+   Verify healthcheck is passing
+
+2. If app fails to start:
+   Check app logs: docker-compose logs app
+   Ensure port 3000 is not in use on host
+
+3. To rebuild after code changes:
+   docker-compose up --build
+
+4. To restart a specific service:
+   docker-compose restart app
+   docker-compose restart mongodb

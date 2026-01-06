@@ -1,0 +1,22 @@
+<%- include('../partials/header', { title: 'Home', description: 'Welcome to our application' }) %>
+
+<main>
+    <div>
+        <h1>Active Auctions</h1>
+        <% if (auctions && auctions.length > 0) { %>
+            <% auctions.forEach(auction => { %>
+                <div class="auction">
+                    <h3><%= auction.title %></h3>
+                    <p>Current Price: $<%= auction.currentPrice %></p>
+                    <p>Time Remaining: <%= auction.timeRemaining %></p>
+                    <p>Bids: <%= auction.bidCount %></p>
+                    <a href="/auctions/<%= auction._id %>">View Auction</a>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p>No active auctions at the moment.</p>
+        <% } %>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>

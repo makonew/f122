@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  
+  <main class="container">
+    <h1>Welcome, <%= user.username %>!</h1>
+    
+    <div class="profile-info">
+      <h2>Your Profile</h2>
+      <p><strong>Email:</strong> <%= user.email %></p>
+      <p><strong>Member since:</strong> <%= new Date(user.createdAt).toLocaleDateString() %></p>
+    </div>
+    
+    <div class="actions">
+      <a href="/auth/profile/edit" class="btn">Edit Profile</a>
+    </div>
+  </main>
+  
+  <%- include('../partials/footer') %>
+</body>
+</html>

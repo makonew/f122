@@ -1,0 +1,179 @@
+<%- include('../partials/header', { title: title, description: 'Browse all active auctions' }) %>
+
+    <main>
+        <div>
+            <div>
+                <h1>
+                    <%= title %>
+                </h1>
+                <p>Discover exciting auctions and place your bids</p>
+
+                <% if (isAuthenticated) { %>
+                    <a href="/auctions/create">Create Auction</a>
+                    <% } %>
+            </div>
+
+            <% if (typeof success !=='undefined' && success && success.length> 0) { %>
+                <div role="alert" data-type="success">
+                    <%= success %>
+                </div>
+                <% } %>
+
+                    <% if (typeof error !=='undefined' && error && error.length> 0) { %>
+                        <div role="alert" data-type="error">
+                            <%= error %>
+                        </div>
+                        <% } %>
+
+                                                        <!-- Search and Sort Form -->
+                                <form method="GET" action="/auctions" class="search-sort-form">
+                                    <div class="search-section">
+                                        <h3>Search Auctions</h3>
+                                        <div class="search-fields">
+                                            <div class="form-group">
+                                                <label for="searchTitle">Title:</label>
+                                                <input type="text" id="searchTitle" name="searchTitle"
+                                                       value="<%= typeof searchTitle !== 'undefined' ? searchTitle : '' %>"
+                                                       placeholder="Search by title...">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="searchPrice">Max Current Price ($):</label>
+                                                <input type="number" id="searchPrice" name="searchPrice"
+                                                       value="<%= typeof searchPrice !== 'undefined' ? searchPrice : '' %>"
+                                                       placeholder="Max price" min="0" step="0.01">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="searchTime">Time Remaining:</label>
+                                                <input type="text" id="searchTime" name="searchTime"
+                                                       value="<%= typeof searchTime !== 'undefined' ? searchTime : '' %>"
+                                                       placeholder="e.g., 2h, 1d...">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="sort-section">
+                                        <h3>Sort By</h3>
+                                        <div class="sort-fields">
+                                            <div class="form-group">
+                                                <label for="sortBy">Field:</label>
+                                                <select id="sortBy" name="sortBy">
+                                                    <option value="title" <%= typeof sortBy !== 'undefined' && sortBy === 'title' ? 'selected' : '' %>>Title</option>
+                                                    <option value="currentPrice" <%= typeof sortBy !== 'undefined' && sortBy === 'currentPrice' ? 'selected' : '' %>>Current Price</option>
+                                                    <option value="timeRemaining" <%= typeof sortBy !== 'undefined' && sortBy === 'timeRemaining' ? 'selected' : '' %>>Time Remaining</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="sortOrder">Order:</label>
+                                                <select id="sortOrder" name="sortOrder">
+                                                    <option value="asc" <%= typeof sortOrder !== 'undefined' && sortOrder === 'asc' ? 'selected' : '' %>>Ascending</option>
+                                                    <option value="desc" <%= typeof sortOrder !== 'undefined' && sortOrder === 'desc' ? 'selected' : '' %>>Descending</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                                        <a href="/auctions" class="btn btn-secondary">Clear Filters</a>
+                                    </div>
+                                </form>
+                                
+                                <!-- Display Active Filters -->
+                                <% if ((typeof searchTitle !== 'undefined' && searchTitle) ||
+                                       (typeof searchPrice !== 'undefined' && searchPrice) ||
+                                       (typeof searchTime !== 'undefined' && searchTime) ||
+                                       (typeof sortBy !== 'undefined' && sortBy)) { %>
+                                    <div class="active-filters">
+                                        <h4>Active Filters:</h4>
+                                        <ul>
+                                            <% if (typeof searchTitle !== 'undefined' && searchTitle) { %>
+                                                <li>Title: "<%= searchTitle %>"</li>
+                                            <% } %>
+                                            <% if (typeof searchPrice !== 'undefined' && searchPrice) { %>
+                                                <li>Max Price: $<%= searchPrice %></li>
+                                            <% } %>
+                                            <% if (typeof searchTime !== 'undefined' && searchTime) { %>
+                                                <li>Time Remaining: "<%= searchTime %>"</li>
+                                            <% } %>
+                                            <% if (typeof sortBy !== 'undefined' && sortBy) { %>
+                                                <li>Sorted by: <%= sortBy %> (<%= sortOrder || 'asc' %>)</li>
+                                            <% } %>
+                                        </ul>
+                                    </div>
+                                <% } %>
+
+                            <% if (auctions && auctions.length> 0) { %>
+                                
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                <a href="/auctions?sortBy=title&sortOrder=<%= (typeof sortBy !== 'undefined' && sortBy === 'title' && typeof sortOrder !== 'undefined' && sortOrder === 'asc') ? 'desc' : 'asc' %><%= typeof searchTitle !== 'undefined' && searchTitle ? '&searchTitle=' + searchTitle : '' %><%= typeof searchPrice !== 'undefined' && searchPrice ? '&searchPrice=' + searchPrice : '' %><%= typeof searchTime !== 'undefined' && searchTime ? '&searchTime=' + searchTime : '' %>">
+                                                    Title <%= (typeof sortBy !== 'undefined' && sortBy === 'title') ? (typeof sortOrder !== 'undefined' && sortOrder === 'asc' ? '↑' : '↓') : '' %>
+                                                </a>
+                                            </th>
+                                            <th>Starting Price</th>
+                                            <th>
+                                                <a href="/auctions?sortBy=currentPrice&sortOrder=<%= (typeof sortBy !== 'undefined' && sortBy === 'currentPrice' && typeof sortOrder !== 'undefined' && sortOrder === 'asc') ? 'desc' : 'asc' %><%= typeof searchTitle !== 'undefined' && searchTitle ? '&searchTitle=' + searchTitle : '' %><%= typeof searchPrice !== 'undefined' && searchPrice ? '&searchPrice=' + searchPrice : '' %><%= typeof searchTime !== 'undefined' && searchTime ? '&searchTime=' + searchTime : '' %>">
+                                                    Current Price <%= (typeof sortBy !== 'undefined' && sortBy === 'currentPrice') ? (typeof sortOrder !== 'undefined' && sortOrder === 'asc' ? '↑' : '↓') : '' %>
+                                                </a>
+                                            </th>
+                                            <th>
+                                                <a href="/auctions?sortBy=timeRemaining&sortOrder=<%= (typeof sortBy !== 'undefined' && sortBy === 'timeRemaining' && typeof sortOrder !== 'undefined' && sortOrder === 'asc') ? 'desc' : 'asc' %><%= typeof searchTitle !== 'undefined' && searchTitle ? '&searchTitle=' + searchTitle : '' %><%= typeof searchPrice !== 'undefined' && searchPrice ? '&searchPrice=' + searchPrice : '' %><%= typeof searchTime !== 'undefined' && searchTime ? '&searchTime=' + searchTime : '' %>">
+                                                    Time Remaining <%= (typeof sortBy !== 'undefined' && sortBy === 'timeRemaining') ? (typeof sortOrder !== 'undefined' && sortOrder === 'asc' ? '↑' : '↓') : '' %>
+                                                </a>
+                                            </th>
+                                            <th>Bids</th>
+                                            <th>Status</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% auctions.forEach(auction=> { %>
+                                            <tr class="auction <%= auction.status %>">
+                                                <td>
+                                                    <%= auction.title %>
+                                                </td>
+                                                <td>$<%= auction.startingPrice.toFixed(2) %>
+                                                </td>
+                                                <td>$<%= auction.currentPrice.toFixed(2) %>
+                                                </td>
+                                                <td>
+                                                    <%= auction.timeRemaining %>
+                                                </td>
+                                                <td>
+                                                    <%= auction.bids ? auction.bids.length : 0 %>
+                                                </td>
+                                                <td><span>
+                                                        <%= auction.status.charAt(0).toUpperCase() +
+                                                            auction.status.slice(1) %>
+                                                    </span></td>
+                                                <td><a href="/auctions/<%= auction._id %>" class="btn btn-primary">View
+                                                        Auction</a></td>
+                                                <td>
+                                                    <form action="/auctions/<%= auction._id %>?_method=DELETE"
+                                                        method="POST" style="display: inline;" class="no-styles">
+                                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                            onclick="return confirm('Are you sure you want to delete this auction?');">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                                <% } else { %>
+                                    <div>
+                                        <p>No auctions available</p>
+                                        <p>Be the first to create an auction!</p>
+                                        <% if (isAuthenticated) { %>
+                                            <a href="/auctions/create">Create Auction</a>
+                                            <% } else { %>
+                                                <a href="/auth/register">Register to Start</a>
+                                                <% } %>
+                                    </div>
+                                    <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>

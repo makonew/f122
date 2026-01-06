@@ -1,0 +1,73 @@
+<%- include('../partials/header', { title: 'Login', description: 'Sign in to your account' }) %>
+
+<main>
+    <div>
+        <div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to your account</p>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div role="alert" data-type="error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div role="alert" data-type="success">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <form action="/auth/login" method="POST" novalidate>
+            <div>
+                <label for="email">Email or Username</label>
+                <input 
+                    type="text" 
+                    id="email" 
+                    name="email" 
+                    value="<%= typeof email !== 'undefined' ? email : '' %>"
+                    placeholder="Enter your email or username"
+                    required
+                    autocomplete="email"
+                >
+                <% if (typeof errors !== 'undefined' && errors.email) { %>
+                    <span role="alert"><%= errors.email %></span>
+                <% } %>
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+                <% if (typeof errors !== 'undefined' && errors.password) { %>
+                    <span role="alert"><%= errors.password %></span>
+                <% } %>
+            </div>
+
+            <div>
+                <input type="checkbox" id="remember" name="remember">
+                <label for="remember">Remember me</label>
+            </div>
+
+            <div>
+                <button type="submit">Sign In</button>
+            </div>
+        </form>
+
+        <div>
+            <p>
+                Don't have an account? 
+                <a href="/auth/register">Create one now</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>

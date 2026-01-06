@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: title }) %>
+
+<main>
+    <div class="container">
+        <div class="profile-header">
+            <h1>My Bids</h1>
+            <p>Track all auctions you've placed bids on</p>
+        </div>
+
+        <div class="profile-tabs">
+            <a href="/auctions/my-auctions" class="tab-btn">My Auctions</a>
+            <a href="/auctions/my-bids" class="tab-btn active">My Bids</a>
+        </div>
+
+        <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+            <div role="alert" data-type="success">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+            <div role="alert" data-type="error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="tab-content active">
+            <% if (auctions && auctions.length > 0) { %>
+                <div class="auctions-grid">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Your Bid</th>
+                                <th>Current Price</th>
+                                <th>Time Remaining</th>
+                                <th>Bids</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% auctions.forEach(auction => { 
+                                const userBid = auction.bids && auction.bids.find(bid => bid.username === user.username);
+                                const isHighestBid = userBid && auction.bids && auction.bids.length > 0 && 
+                                    auction.bids[auction.bids.length - 1].username === user.username;
+                            %>
+                                <tr class="auction <%= auction.status %>">
+                                    <td><%= auction.title %></td>
+                                    <td>$<%= userBid ? userBid.amount.toFixed(2) : 'N/A' %>
+                                        <% if (isHighestBid) { %>
+                                            <span class="badge badge-success">Winning</span>
+                                        <% } %>
+                                    </td>
+                                    <td>$<%= auction.currentPrice.toFixed(2) %></td>
+                                    <td><%= auction.timeRemaining %></td>
+                                    <td><%= auction.bids ? auction.bids.length : 0 %></td>
+                                    <td><a href="/auctions/<%= auction._id %>" class="btn btn-primary">View Auction</a></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="empty-state">
+                    <p>No bids placed yet</p>
+                    <p>Start exploring auctions and place your first bid!</p>
+                    <a href="/auctions" class="btn btn-primary">Browse Auctions</a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>

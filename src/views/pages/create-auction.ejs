@@ -1,0 +1,158 @@
+<%- include('../partials/header', { title: title, description: 'Create a new auction' }) %>
+
+<main>
+    <div>
+        <a href="/auctions">Back to Auctions</a>
+
+        <div>
+            <h1><%= title %></h1>
+            <p>Fill in the details below to create a new auction</p>
+        </div>
+
+        <%
+        // Parse validation errors if available
+        let validationErrors = [];
+        let formData = {};
+        if (typeof validationErrorsFlash !== 'undefined' && validationErrorsFlash) {
+            try {
+                validationErrors = typeof validationErrorsFlash === 'string'
+                    ? JSON.parse(validationErrorsFlash)
+                    : validationErrorsFlash;
+            } catch (e) {
+                console.error('Error parsing validation errors:', e);
+            }
+        }
+        if (typeof formDataFlash !== 'undefined' && formDataFlash) {
+            try {
+                formData = typeof formDataFlash === 'string'
+                    ? JSON.parse(formDataFlash)
+                    : formDataFlash;
+            } catch (e) {
+                console.error('Error parsing form data:', e);
+            }
+        }
+        %>
+
+        <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+            <div role="alert" data-type="success">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+            <div role="alert" data-type="error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (validationErrors.length > 0) { %>
+            <div role="alert" data-type="error">
+                <strong>Please fix the following errors:</strong>
+                <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                    <% validationErrors.forEach(function(err) { %>
+                        <li><%= err.field %>: <%= err.message %></li>
+                    <% }); %>
+                </ul>
+            </div>
+        <% } %>
+
+        <form action="/auctions" method="POST">
+            <%
+            // Helper function to get error for a specific field
+            function getFieldError(fieldName) {
+                return validationErrors.find(function(e) { return e.field === fieldName; });
+            }
+            %>
+
+            <div>
+                <label for="title">Auction Title *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Enter a descriptive title for your auction"
+                    value="<%= formData.title || '' %>"
+                    class="<%= getFieldError('title') ? 'error-field' : '' %>"
+                >
+                <% if (getFieldError('title')) { %>
+                    <span class="error-message"><%= getFieldError('title').message %></span>
+                <% } %>
+                <small>Minimum 3 characters, maximum 100 characters</small>
+            </div>
+
+            <div>
+                <label for="description">Description *</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Provide detailed information about your item or service"
+                    class="<%= getFieldError('description') ? 'error-field' : '' %>"
+                ><%= formData.description || '' %></textarea>
+                <% if (getFieldError('description')) { %>
+                    <span class="error-message"><%= getFieldError('description').message %></span>
+                <% } %>
+                <small>Maximum 2000 characters</small>
+            </div>
+
+            <div>
+                <label for="startingPrice">Starting Price ($) *</label>
+                <input
+                    type="number"
+                    id="startingPrice"
+                    name="startingPrice"
+                    placeholder="0.00"
+                    value="<%= formData.startingPrice || '' %>"
+                    class="<%= getFieldError('startingPrice') ? 'error-field' : '' %>"
+                >
+                <% if (getFieldError('startingPrice')) { %>
+                    <span class="error-message"><%= getFieldError('startingPrice').message %></span>
+                <% } %>
+                <small>Minimum starting price: $0.01</small>
+            </div>
+
+            <div>
+                <label for="endDate">End Date *</label>
+                <input
+                    type="date"
+                    id="endDate"
+                    name="endDate"
+                    value="<%= formData.endDate || '' %>"
+                    class="<%= getFieldError('endDate') ? 'error-field' : '' %>"
+                >
+                <% if (getFieldError('endDate')) { %>
+                    <span class="error-message"><%= getFieldError('endDate').message %></span>
+                <% } %>
+            </div>
+
+            <div>
+                <label for="endTime">End Time *</label>
+                <input
+                    type="time"
+                    id="endTime"
+                    name="endTime"
+                    value="<%= formData.endTime || '' %>"
+                    class="<%= getFieldError('endTime') ? 'error-field' : '' %>"
+                >
+                <% if (getFieldError('endTime')) { %>
+                    <span class="error-message"><%= getFieldError('endTime').message %></span>
+                <% } %>
+            </div>
+
+            <div>
+                <a href="/auctions">Cancel</a>
+                <button type="submit">Create Auction</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const endDateInput = document.getElementById('endDate');
+        const today = new Date().toISOString().split('T')[0];
+        endDateInput.setAttribute('min', today);
+    });
+</script>

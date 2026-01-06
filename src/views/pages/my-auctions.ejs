@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: title }) %>
+
+<main>
+    <div class="container">
+        <div class="profile-header">
+            <h1>My Auctions</h1>
+            <p>View and manage all auctions you've created</p>
+            <a href="/auctions/create" class="btn btn-primary">Create New Auction</a>
+        </div>
+
+        <div class="profile-tabs">
+            <a href="/auctions/my-auctions" class="tab-btn active">My Auctions</a>
+            <a href="/auctions/my-bids" class="tab-btn">My Bids</a>
+        </div>
+
+        <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+            <div role="alert" data-type="success">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+            <div role="alert" data-type="error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="tab-content active">
+            <% if (auctions && auctions.length > 0) { %>
+                <div class="auctions-grid">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Starting Price</th>
+                                <th>Current Price</th>
+                                <th>Time Remaining</th>
+                                <th>Bids</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% auctions.forEach(auction => { %>
+                                <tr class="auction <%= auction.status %>">
+                                    <td><%= auction.title %></td>
+                                    <td>$<%= auction.startingPrice.toFixed(2) %></td>
+                                    <td>$<%= auction.currentPrice.toFixed(2) %></td>
+                                    <td><%= auction.timeRemaining %></td>
+                                    <td><%= auction.bids ? auction.bids.length : 0 %></td>
+                                    <td><span><%= auction.status.charAt(0).toUpperCase() + auction.status.slice(1) %></span></td>
+                                    <td><a href="/auctions/<%= auction._id %>" class="btn btn-primary">View Auction</a></td>
+                                    <td>
+                                        <form action="/auctions/<%= auction._id %>?_method=DELETE" method="POST" style="display: inline;" class="no-styles">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this auction?');">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="empty-state">
+                    <p>No auctions yet</p>
+                    <p>You haven't created any auctions. Start by creating one!</p>
+                    <a href="/auctions/create" class="btn btn-primary">Create Your First Auction</a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer') %>
